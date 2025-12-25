@@ -1,0 +1,116 @@
+# Конфигурация проекта анализа безопасности MQTT
+
+mqtt:
+  broker: "localhost"
+  port: 1883
+  tls_enabled: false
+  tls_ca_cert: null
+  client_id_prefix: "mqtt_analyzer_"
+  
+  # Настройки подключения
+  keepalive: 60
+  clean_session: true
+  reconnect_interval: 5
+  
+  # Топики для мониторинга
+  topics:
+    - "sensors/#"
+    - "commands/#"
+    - "alerts/#"
+    - "$SYS/#"
+  
+  # QoS по умолчанию
+  default_qos: 1
+
+security:
+  # Настройки аутентификации
+  username: null
+  password: null
+  
+  # Проверка сообщений
+  validate_structure: true
+  validate_hmac: true
+  hmac_secret_key: "mqtt_security_project_key_2024"
+  
+  # ACL правила (паттерн -> разрешение)
+  acl_rules:
+    - pattern: "sensors/+/data"
+      permission: "allow"
+    - pattern: "commands/#"
+      permission: "deny"  # Только для чтения
+    - pattern: "admin/#"
+      permission: "deny"
+
+analysis:
+  # Настройки детектирования аномалий
+  anomaly_detection:
+    enabled: true
+    window_size: 10
+    threshold: 3.0
+    methods:
+      - "z_score"
+      - "iqr"
+  
+  # Статистический анализ
+  stats_window: 300  # 5 минут в секундах
+  
+  # Сохранение данных
+  save_to_database: false
+  database_type: "sqlite"  # sqlite, postgres, influxdb
+  save_interval: 60  # секунды
+
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "logs/mqtt_analysis.log"
+  console: true
+  
+  # Формат логов
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+data_collection:
+  # Настройки сбора данных
+  duration: 600  # Длительность сбора в секундах (0 = бесконечно)
+  max_messages: 10000
+  save_raw_data: true
+  
+  # Форматы данных
+  output_formats:
+    - "csv"
+    - "json"
+  
+  # Пути для сохранения
+  paths:
+    raw: "data/raw/"
+    processed: "data/processed/"
+    results: "data/results/"
+
+visualization:
+  # Настройки графиков
+  theme: "darkgrid"
+  figure_size: [12, 8]
+  dpi: 100
+  
+  # Цвета
+  colors:
+    normal: "#2ecc71"
+    anomaly: "#e74c3c"
+    warning: "#f39c12"
+  
+  # Экспорт графиков
+  export_format: "png"
+  export_path: "data/results/plots/"
+
+emulation:
+  # Настройки эмуляторов
+  sensor_emulator:
+    num_sensors: 5
+    interval: 2.0
+    anomaly_probability: 0.05
+  
+  attack_simulator:
+    enabled: true
+    attack_interval: 30
+    attacks:
+      - "spoof"
+      - "flood"
+      - "invalid"
